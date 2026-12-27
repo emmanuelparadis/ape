@@ -1,4 +1,4 @@
-## DNA.R (2026-04-15)
+## DNA.R (2026-12-27)
 
 ##   Manipulations and Comparisons of DNA and AA Sequences
 
@@ -1427,26 +1427,23 @@ dnds <- function(x, code = 1, codonstart = 1, quiet = FALSE,
     res
 }
 
-.buildDegeneracyMatrix <- function(code) {
+.buildDegeneracyMatrix <- function (code)
+{
     b <- as.raw(._bs_[1:4])
     CODONS <- cbind(rep(b, each = 16), rep(rep(b, each = 4), 4), rep(b, 16))
     AA <- trans(CODONS, code = code)
-
     degeneracyMatrix <- matrix(0L, 64L, 3L)
-    deg <- c(4L, 2L, 2L, 0L)
 
-    ## 1/ find the bases at 3rd positions that are twofold/fourfold degenerate
-    s  <- 1:4
-    while (s[4L] <= 64) {
-        degeneracyMatrix[s, 3L] <- deg[length(unique(AA[s]))]
-        s <- s + 4L
-    }
-    ## 2/ all bases at 2nd positions are nondegenerate: no need to do anything
-    ## 3/ are some bases at 1st positions twofold degenerate?
-    s <- c(1L, 17L, 33L, 49L)
-    while (s[1L] < 17) {
-        degeneracyMatrix[s, 1L] <- deg[length(unique(AA[s]))]
-        s <- s + 1L
+    POS <- 1:3
+    deg <- c(0L, 2L, 2L, 4L)
+
+    for (i in 1:64) {
+        for (p in POS) {
+            p1 <- POS[-p][1L]
+            p2 <- POS[-p][2L]
+            s <- which(CODONS[, p1] == CODONS[i, p1] & CODONS[, p2] == CODONS[i, p2])
+            degeneracyMatrix[i, p] <- deg[sum(AA[i] == AA[s, ])]
+        }
     }
     degeneracyMatrix
 }

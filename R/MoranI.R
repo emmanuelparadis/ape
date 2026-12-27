@@ -1,4 +1,4 @@
-## MoranI.R (2008-01-14)
+## MoranI.R (2026-12-27)
 
 ##   Moran's I Autocorrelation Index
 
@@ -108,6 +108,7 @@ correlogram.formula <- function(formula, data = NULL, use = "all.obs")
         y <- as.data.frame(sapply(y.nms, get))
         gr <- as.data.frame(sapply(gr.nms, get))
     } else {
+        data <- as.data.frame(data) # so tibble can be accepted (or other table types)
         y <- data[y.nms]
         gr <- data[gr.nms]
     }

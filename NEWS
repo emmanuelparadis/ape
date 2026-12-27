@@ -1,4 +1,4 @@
-		CHANGES IN APE VERSION 5.8-3
+		CHANGES IN APE VERSION 5.8-4
 
 
 NEW FEATURES
@@ -57,6 +57,12 @@ BUG FIXES
       no annotation. It now gives a warning and eventually continues
       if several accession numbers are given.
 
+    o trans() returned some incorrect amino acids with code = 3 or 6
+      (issue #160 on GitHub). This is now fixed.
+
+      dnds() failed to count correctly the degenarate of each codon
+      (issue #158 on GitHub). This is fixed.
+
 
 OTHER CHANGES
 
@@ -72,6 +78,13 @@ OTHER CHANGES
       during input because they are not part of the correct IUAPC
       code: the warning message prints the number of ignored letters.
 
+    o Internal code of prop_part.cpp was corrected to avoid unneeded
+      memory reallocation (PR #156 on GitHub). Thanks to Michael
+      Chirico for the fix.
+
+    o correlogram.formula() now accepts a tibble or other types of
+      table providing these can be converted into a data frame (issue
+      #146 on GitHub).
 
 
       		CHANGES IN APE VERSION 5.8-1

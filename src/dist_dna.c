@@ -1,6 +1,6 @@
-/* dist_dna.c       2020-08-18 */
+/* dist_dna.c       2026-12-27 */
 
-/* Copyright 2005-2020 Emmanuel Paradis */
+/* Copyright 2005-2026 Emmanuel Paradis */
 
 /* This file is part of the R-package `ape'. */
 /* See the file ../COPYING for licensing issues. */
@@ -1673,7 +1673,7 @@ unsigned char codon2aa_Code3(unsigned char x, unsigned char y, unsigned char z)
 		return 0x58;
 	    }
 	    if (IsThymine(y)) {
-		if (z > 4) return 0x4c; /* codon is CTN => 'T' */
+		if (z > 4) return 0x54; /* codon is CTN => 'T' */
 		return 0x58;
 	    }
 	    return 0x58;
@@ -1994,7 +1994,7 @@ unsigned char codon2aa_Code6(unsigned char x, unsigned char y, unsigned char z)
 	if (IsThymine(x)) {
 	    if (KnownBase(y)) {
 		if (IsAdenine(y)) {
-		    if (IsPurine(z)) return 0x2a; /* codon is TAR => 'Q' */
+		    if (IsPurine(z)) return 0x51; /* codon is TAR => 'Q' */
 		    if (IsPyrimidine(z)) return 0x59; /* codon is TAY => 'Y' */
 		    return 0x58;
 		}
