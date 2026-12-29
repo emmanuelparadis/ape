@@ -19,13 +19,13 @@ diversi.gof <- function(x, null = "exponential", z = NULL)
         z <- sort(z) # utile ???
     }
     i <- 1:n
-    W2 <- sum((z - (2*i - 1)/(2*n))^2) + 1/12*n
+    W2 <- sum((z - (2*i - 1)/(2*n))^2) + 1/(12*n)
     A2 <- -sum((2*i - 1)*(log(z) + log(1 - rev(z))))/n - n
     if (null == "exponential") {
-        W2 <- W2*(1 - 0.16/n)
+        W2 <- W2*(1 + 0.16/n)
         A2 <- A2*(1 + 0.6/n)
     }
-    else W2 <- (W2 - 0.4/n + 0.6/n^2)/(1 + 1/n)
+    else W2 <- (W2 - 0.4/n + 0.6/n^2)*(1 + 1/n)
     cat("\nTests of Constant Diversification Rates\n\n")
     cat("Data:", deparse(substitute(x)), "\n")
     cat("Number of branching times:", n, "\n")
