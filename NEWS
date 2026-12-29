@@ -63,6 +63,30 @@ BUG FIXES
       dnds() failed to count correctly the degenarate of each codon
       (issue #158 on GitHub). This is fixed.
 
+    o The Cramer-von Mises test in diversi.gof() was computed with
+      wrong formulas so that it always gave P < 0.01.
+
+    o cherry() used the formulas for unrooted trees under the uniform
+      model.
+
+    o diversity.contrast.test(, nrep > 0) gave wrong P-values with
+      alternative = "two.sided" if the sum of the contrasts was
+      negative.
+
+    o richness.yule.test() did not allow rates greater than 1, so the
+      results could depend on the time unit.
+
+    o Moran.I(, na.rm = TRUE) computed the expected value with the
+      number of observations including the missing ones.
+
+    o correlogram.formula(, use = "complete.obs") failed if there were
+      missing data.
+
+    o compar.lynch() returned a wrong value of the log-likelihood.
+
+    o dist.dna(, variance = TRUE) returned wrong variances with the
+      models "JC69" and "F81" if 'gamma' was used, and with "K81".
+
 
 OTHER CHANGES
 
