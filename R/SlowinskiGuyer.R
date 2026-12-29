@@ -93,7 +93,7 @@ diversity.contrast.test <-
             replicate(nrep,
                       sum(sample(c(-1, 1), size = n, replace = TRUE) * CONTRAST))
         cases <- switch(alternative,
-                        "two.sided" = sum(abs(RND) > sum(y)),
+                        "two.sided" = sum(abs(RND) > abs(sum(y))),
                         "less" = sum(RND < sum(y)),
                         "greater" = sum(RND > sum(y)))
         cases/nrep
