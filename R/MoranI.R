@@ -26,6 +26,7 @@ Moran.I <- function(x, weight, scaled = FALSE, na.rm = FALSE,
             x <- x[!nas]
             n <- length(x)
             weight <- weight[!nas, !nas]
+            ei <- -1/(n - 1)
         } else {
             warning("'x' has missing values: maybe you wanted to set na.rm = TRUE?")
             return(list(observed = NA, expected = ei, sd = NA, p.value = NA))
