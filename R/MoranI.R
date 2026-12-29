@@ -119,8 +119,8 @@ correlogram.formula <- function(formula, data = NULL, use = "all.obs")
     }
     if (use == "complete.obs") {
         sel <- complete.cases(y, gr)
-        y <- y[sel]
-        gr <- gr[sel]
+        y <- y[sel, , drop = FALSE]
+        gr <- gr[sel, , drop = FALSE]
     }
     na.rm <- use == "pairwise.complete.obs"
 
