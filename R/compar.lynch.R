@@ -63,7 +63,7 @@ compar.lynch <- function(x, G, eps = 1e-4)
         newu <- apply(x - mnewa, 2, mean)
 	V  <-  vara %x% G + vare %x% I
 
-	p <- (2 * pi)^(-nsp) * det(V)^(-0.5) *
+	p <- (2 * pi)^(-nsp * k / 2) * det(V)^(-0.5) *
           exp(-0.5 * t(z - (X %*% newu)) %*% solve(V) %*% (z - (X %*% newu)))
         E0 <- vare
         A0 <- vara

@@ -213,7 +213,7 @@ void distDNA_raw_pairdel(unsigned char *x, int n, int s, double *d, int scaled)
       d[target] = 0.75 * alpha * (pow(1 - 4*p/3, -1/alpha) - 1);\
     else d[target] = -0.75 * log(1 - 4*p/3);\
     if (variance) {\
-        if (gamma) var[target] = p*(1 - p)/(pow(1 - 4*p/3, -2/(alpha + 1)) * L);\
+        if (gamma) var[target] = p*(1 - p)/(pow(1 - 4*p/3, 2*(1/alpha + 1)) * L);\
 	else var[target] = p*(1 - p)/(pow(1 - 4*p/3, 2)*L);\
     }
 
@@ -327,7 +327,7 @@ void distDNA_K80_pairdel(unsigned char *x, int n, int s, double *d,
     if (gamma) d[target] = E * alpha * (pow(1 - p/E, -1/ alpha) - 1);\
     else d[target] = -E*log(1 - p/E);\
     if (variance) {\
-	if (gamma) var[target] = p*(1 - p)/(pow(1 - p/E, -2/(alpha + 1)) * L);\
+	if (gamma) var[target] = p*(1 - p)/(pow(1 - p/E, 2*(1/alpha + 1)) * L);\
 	else var[target] = p*(1 - p)/(pow(1 - p/E, 2)*L);\
     }
 
@@ -396,7 +396,7 @@ void distDNA_F81_pairdel(unsigned char *x, int n, int s, double *d, double *BF,
         a = (1/a1 + 1/a2)/2;\
     	b = (1/a1 + 1/a3)/2;\
     	c = (1/a2 + 1/a3)/2;\
-      var[target] = (a*a*P + b*b*Q + c*c*R - pow(a*P + b*Q + c*R, 2))/2;\
+      var[target] = (a*a*P + b*b*Q + c*c*R - pow(a*P + b*Q + c*R, 2))/L;\
     }
 
 void distDNA_K81(unsigned char *x, int n, int s, double *d,

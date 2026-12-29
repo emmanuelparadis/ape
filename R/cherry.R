@@ -22,8 +22,8 @@ cherry <- function(phy)
     }
     else {
         P.yule <- 2*(1 - pnorm(abs(cherry - n/3)/sqrt(2*n/45)))
-        mu.unif <- n*(n - 1)/(2*(2*n - 5))
-        sigma2.unif <- n*(n - 1)*(n - 4)*(n - 5)/(2*(2*n - 5)^2 * (2*n -7))
+        mu.unif <- n*(n - 1)/(2*(2*n - 3))
+        sigma2.unif <- n*(n - 1)*(n - 2)*(n - 3)/(2*(2*n - 3)^2 * (2*n - 5))
         P.uniform <- 2*(1 - pnorm(abs(cherry - mu.unif)/sqrt(sigma2.unif)))
     }
     cat("\nAnalysis of the Number of Cherries in a Tree\n\n")
@@ -46,7 +46,7 @@ f.cherry.yule <- function(n, k)
 
 f.cherry.uniform <- function(n, k)
 {
-    if (k == 0 || k > floor(n/2)) 0 else if (n == 4) if (k == 1) 4/5 else if (k == 2) 1/5 else 0
-    else if (k == 1) 0 else (gamma(n + 1)*gamma(n - 2 + 1)*gamma(n - 4 + 1) * 2^(n-2*k)) /
-        (gamma(n - 2*k + 1)*gamma(2*n - 4 + 1)*gamma(k + 1)*gamma(k - 2 + 1))
+    if (k == 0 || k > floor(n/2)) 0
+    else (gamma(n + 1)*gamma(n - 1 + 1)*gamma(n - 2 + 1) * 2^(n-2*k)) /
+        (gamma(n - 2*k + 1)*gamma(2*n - 2 + 1)*gamma(k + 1)*gamma(k - 1 + 1))
 }

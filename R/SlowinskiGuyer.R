@@ -55,8 +55,8 @@ richness.yule.test <- function(x, t)
     ipa <- c(mean(log(n1)/t), mean(log(n2)/t))
     ip0 <- mean(ipa)
 
-    out0 <- nlminb(ip0, minusloglik0, lower = 0, upper = 1)
-    outa <- nlminb(ipa, minusloglika, lower = c(0, 0), upper = c(1, 1))
+    out0 <- nlminb(ip0, minusloglik0, lower = 0)
+    outa <- nlminb(ipa, minusloglika, lower = c(0, 0))
     chi <- 2 * (out0$objective - outa$objective)
     pval <- pchisq(chi, 1, lower.tail = FALSE)
     data.frame(chisq = chi, df = 1, P.val = pval, row.names = "")
@@ -93,7 +93,7 @@ diversity.contrast.test <-
             replicate(nrep,
                       sum(sample(c(-1, 1), size = n, replace = TRUE) * CONTRAST))
         cases <- switch(alternative,
-                        "two.sided" = sum(abs(RND) > sum(y)),
+                        "two.sided" = sum(abs(RND) > abs(sum(y))),
                         "less" = sum(RND < sum(y)),
                         "greater" = sum(RND > sum(y)))
         cases/nrep
