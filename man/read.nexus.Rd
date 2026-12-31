@@ -2,7 +2,11 @@
 \alias{read.nexus}
 \title{Read Tree File in Nexus Format}
 \usage{
-read.nexus(file, tree.names = NULL, force.multi = FALSE)
+read.nexus(file, tree.names = NULL, force.multi = FALSE,
+           translate.nodes = FALSE, keep.quotes = FALSE)
+}
+\description{
+  This function reads one or several trees in a NEXUS file.
 }
 \arguments{
   \item{file}{a file name specified by either a variable of mode character,
@@ -13,9 +17,15 @@ read.nexus(file, tree.names = NULL, force.multi = FALSE)
   \item{force.multi}{a logical value; if \code{TRUE}, an object of class
     \code{"multiPhylo"} is always returned even if the file contains a
     single tree (see details).}
-}
-\description{
-  This function reads one or several trees in a NEXUS file.
+  \item{translate.nodes}{by default, the function does not try to
+    interpret the node labels as tokens (see the NEXUS standard as
+    defined by Maddison et al. (1997). If you are confident that taxa
+    names are used as node lables, then you can switch this option to
+    \code{TRUE}.}
+  \item{keep.quotes}{In the NEXUS standard, (white) spaces in taxa names
+    are not allowed, so that they must be within quotes which are
+    removed. To keep the quotes, switch this option to \code{TRUE}. Note
+    that double quotes are assumed.}
 }
 \details{
   The present implementation tries to follow as much as possible the
@@ -26,9 +36,8 @@ read.nexus(file, tree.names = NULL, force.multi = FALSE)
   Until \pkg{ape} version 5.8-1, if a TRANSLATION table was present it
   was assumed that only the tip labels are translated with integers
   without gap and nodes labels were not looked for in the translation
-  table. Recent versions of \pkg{ape} now conforms more closely to the
-  NEXUS standard as described in Maddison \emph{et al} (1997). Note that
-  \code{\link{write.nexus}} translates only the tip labels.
+  table. Recent versions of \pkg{ape} now conforms closely to the NEXUS
+  standard as described in Maddison \emph{et al} (1997).
 
   Using \code{force.multi = TRUE} when the file contains a single tree
   makes possible to keep the tree name (as names of the list).

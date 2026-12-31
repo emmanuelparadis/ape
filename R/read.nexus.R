@@ -1,8 +1,8 @@
-## read.nexus.R (2026-01-14)
+## read.nexus.R (2026-12-31)
 
 ##   Read Tree File in Nexus Format
 
-## Copyright 2003-2025 Emmanuel Paradis and 2010-2025 Klaus Schliep
+## Copyright 2003-2026 Emmanuel Paradis and 2010-2025 Klaus Schliep
 
 ## This file is part of the R-package `ape'.
 ## See the file ../COPYING for licensing issues.
@@ -66,61 +66,141 @@
     z
 }
 
-.decodeTRANSLATE <- function(x)
+###.decodeTRANSLATE <- function(x)
+###{
+###    z <- paste(x, collapse = " ")
+###    ## delete the ending semicolon:
+###    z <- sub("[[:space:]]*;[[:space:]]*$", "", z)
+###    z <- gsub("^[[:space:]]*TRANSLATE[[:space:]]*", "",
+###              z, ignore.case = TRUE)
+###    dq <- gregexpr('"', z)[[1]] # find double quotes
+###    sq <- gregexpr("'", z)[[1]] # find single quotes
+###    DQ <- SQ <- FALSE
+###    if (dq[1] > -1) {
+###        DQ <- TRUE
+###        if (!length(dq) %% 2)
+###            warning("found an odd number of double quotes in TRANSLATE command of NEXUS file")
+###    }
+###    if (sq[1] > -1) {
+###        SQ <- TRUE
+###        if (!length(sq) %% 2)
+###            warning("found an odd number of single quotes in TRANSLATE command of NEXUS file")
+###    }
+###    s <- c(TRUE, FALSE)
+###    if (DQ && SQ) {
+###        nDQ <- length(DQ)
+###        nSQ <- length(SQ)
+###        if (DQ[1] < SQ[1] && DQ[nDQ] > SQ[nSQ]) {
+###            start <- DQ[s]; stop <- DQ[!s]
+###            SQ <- FALSE
+###        } else {
+###            if (DQ[1] > SQ[1] && DQ[nDQ] < SQ[nSQ]) {
+###                start <- SQ[s]; stop <- SQ[!s]
+###                DQ <- FALSE
+###            }
+###        }
+###    }
+###    if (DQ && SQ)
+###        stop("inconsistent use of single and double quotes in TRANSLATE command of NEXUS file")
+###    if (DQ || SQ) {
+###        Z <- list(x = z)
+###        n <- length(stop)
+###        labs <- mapply(substr, start, stop, MoreArgs = Z)
+###        start2 <- c(1L, stop[-n] + 1L)
+###        stop2 <- start[-n] - 1L
+###        tokens <- mapply(substr, start2, stop2, MoreArgs = Z)
+###        tokens <- gsub("[[:space:]]*,*[[:space:]]*", "", tokens)
+###        if (grepl("[:space:]", tokens))
+###            warning("spaces found in tokens of NEXUS file")
+###        res <- cbind(tokens, labs)
+###    } else { # if no quotes at all
+###        res <- unlist(strsplit(z, "[[:space:]]*,[[:space:]]*"))
+###        res <- unlist(strsplit(res, "[[:space:]]+"))
+###        res <- matrix(res, ncol = 2, byrow = TRUE)
+###    }
+###    if (anyDuplicated(res))
+###        warning("found duplicates among tokens and labels")
+###    res
+###}
+
+.decodeTAXLABELS <- function(x)
 {
-    z <- paste(x, collapse = " ")
-    ## delete the ending semicolon:
-    z <- sub("[[:space:]]*;[[:space:]]*$", "", z)
-    z <- gsub("^[[:space:]]*TRANSLATE[[:space:]]*", "",
-              z, ignore.case = TRUE)
-    dq <- gregexpr('"', z)[[1]] # find double quotes
-    sq <- gregexpr("'", z)[[1]] # find single quotes
-    DQ <- SQ <- FALSE
-    if (dq[1] > -1) {
-        DQ <- TRUE
-        if (!length(dq) %% 2)
-            warning("found an odd number of double quotes in TRANSLATE command of NEXUS file")
-    }
-    if (sq[1] > -1) {
-        SQ <- TRUE
-        if (!length(sq) %% 2)
-            warning("found an odd number of single quotes in TRANSLATE command of NEXUS file")
-    }
-    s <- c(TRUE, FALSE)
-    if (DQ && SQ) {
-        nDQ <- length(DQ)
-        nSQ <- length(SQ)
-        if (DQ[1] < SQ[1] && DQ[nDQ] > SQ[nSQ]) {
-            start <- DQ[s]; stop <- DQ[!s]
-            SQ <- FALSE
-        } else {
-            if (DQ[1] > SQ[1] && DQ[nDQ] < SQ[nSQ]) {
-                start <- SQ[s]; stop <- SQ[!s]
-                DQ <- FALSE
-            }
+    x <- paste(x, collapse = "")
+    x <- sub("TAXLABELS", "", x, ignore.case = TRUE)
+    i <- gregexpr("[[:space:]]+", x)[[1L]]
+    ml <- attr(i, "match.length")
+
+    j <- gregexpr('"', x)[[1L]]
+    if (j[1] != -1) {
+        if (length(j) %% 2L)
+            stop("odd number of double quotes in TAXLABELS block")
+        s <- c(TRUE, FALSE)
+        opendq <- j[s]
+        closedq <- j[!s]
+
+        in_quotes <- mapply(":", opendq, closedq)
+        keep <- which(i %in% in_quotes)
+        if (length(keep)) {
+            i <- i[-keep]
+            ml <- ml[-keep]
         }
     }
-    if (DQ && SQ)
-        stop("inconsistent use of single and double quotes in TRANSLATE command of NEXUS file")
-    if (DQ || SQ) {
-        Z <- list(x = z)
-        n <- length(stop)
-        labs <- mapply(substr, start, stop, MoreArgs = Z)
-        start2 <- c(1L, stop[-n] + 1L)
-        stop2 <- start[-n] - 1L
-        tokens <- mapply(substr, start2, stop2, MoreArgs = Z)
-        tokens <- gsub("[[:space:]]*,*[[:space:]]*", "", tokens)
-        if (grepl("[:space:]", tokens))
-            warning("spaces found in tokens of NEXUS file")
-        res <- cbind(tokens, labs)
-    } else { # if no quotes at all
-        res <- unlist(strsplit(z, "[[:space:]]*,[[:space:]]*"))
-        res <- unlist(strsplit(res, "[[:space:]]+"))
-        res <- matrix(res, ncol = 2, byrow = TRUE)
+
+    n <- length(i)
+    from <- i[-n] + ml[-n]
+    to <- i[-1] - 1L
+    if (i[1L] > 1) {
+        from <- c(1L, from)
+        to <- c(i[1L] - 1L, to)
     }
-    if (anyDuplicated(res))
-        warning("found duplicates among tokens and labels")
+    if (i[n] + ml[n] < nchar(x)) {
+        from <- c(from, i[n] + ml[n])
+        to <- c(to, nchar(x))
+    }
+
+    N <- length(from)
+    res <- character(N)
+    for (k in 1:N) res[k] <- substr(x, from[k], to[k])
     res
+}
+
+.decodeTRANSLATE <- function(x, TAXLABELS)
+{
+    OKs <- c("\n", "\t", " ", "")
+    x <- paste(x, collapse = "")
+    N <- length(TAXLABELS)
+    res <- character(N)
+    for (k in 1:N) {
+        i <- gregexpr(TAXLABELS[k], x, fixed = TRUE)[[1L]]
+        ni <- length(i)
+        if (ni > 1L) {
+            keep <- logical(ni)
+            ## check if, eg, 't1' hit 't10'
+            ml <- attr(i, "match.length")
+            for (j in 1:ni)
+                if (substr(x, i[j], i[j]) %in% OKs &&
+                    substr(x, ml[j], ml[j]) %in% OKs) keep[j] <- TRUE
+            i <- i[keep]
+            ni <- length(i)
+        }
+        if (ni == 1L) {
+            if (i == -1) next
+            b <- i[1L] - 1L
+            while (grepl("[[:space:]]", substr(x, b, b))) b <- b - 1L
+            a <- b
+            repeat {
+                c <- a - 1L
+                if (grepl("[[:space:]]", substr(x, c, c)) || c < 1) break
+                a <- c
+            }
+        } else {
+            if (ni > 1L)
+                warning(paste(TAXLABELS[k],
+                              "duplicated in TRANSLATE block"))
+        }
+        res[k] <- substr(x, a, b)
+    }
+    data.frame(token = res, TAXLABELS = TAXLABELS)
 }
 
 .translateTOKENS <- function(x, TABLE)
@@ -138,13 +218,22 @@
     if (!length(i)) return(x)
     ## 3) check if this can be a taxon number....
     suppressWarnings(test <- as.integer(x[i]))
-    valid <- !is.na(test) & test <= length(x)
+    valid <- !is.na(test) & test <= nrow(TABLE) & test > 0#length(x)
+#browser()
     if (any(valid))
         x[i][valid] <- TABLE[test[valid], 2L]
     x
 }
 
-read.nexus <- function(file, tree.names = NULL, force.multi = FALSE)
+.decodeLabelsFromNexus <- function(x)
+{
+    i <- which(grepl('^"', x) & grepl('"$', x))
+    if (length(i)) x[i] <- substr(x[i], 2L, nchar(x[i]) - 1L)
+    x
+}
+
+read.nexus <- function(file, tree.names = NULL, force.multi = FALSE,
+                       translate.nodes = FALSE, keep.quotes = FALSE)
 {
     X <- scan(file = file, what = "", sep = "\n", quiet = TRUE)
     ## remove all comments
@@ -179,6 +268,12 @@ read.nexus <- function(file, tree.names = NULL, force.multi = FALSE)
     } # end of deleting comments
     endblock <- grep("END;|ENDBLOCK;", X, ignore.case = TRUE)
     semico <- grep(";", X)
+
+    ## inserted new function call (2026-12-29):
+    i1 <- grep("TAXLABELS", X, ignore.case = TRUE)
+    i2 <- semico[semico > i1][1]
+#    browser()
+    TAXLABELS <- .decodeTAXLABELS(X[i1:i2])
     i1 <- grep("BEGIN TREES;", X, ignore.case = TRUE)
     ## Improved detection of the "Translate" command (2025-03-16) (the
     ## command must be preceded by at least one space OR a newline AND
@@ -194,13 +289,16 @@ read.nexus <- function(file, tree.names = NULL, force.multi = FALSE)
         ## the old command:
         ## x <- X[(i2 + 1):end] # assumes there's a 'newline' after "TRANSLATE"
         ## the new command (doesn't assume TRANSLATE is on its own line):
-        TRANS <- .decodeTRANSLATE(X[i2:end])
+        TRANS <- .decodeTRANSLATE(X[i2:end], TAXLABELS) ## .decodeTRANSLATE(X[i2:end])
         n <- dim(TRANS)[1]
     }
     start <- if (translation) semico[semico > i2][1] + 1 else i1 + 1
     end <- endblock[endblock > i1][1] - 1
     tree <- X[start:end]
     rm(X)
+
+    if (!keep.quotes)
+        TRANS[, 2] <- .decodeLabelsFromNexus(TRANS[, 2])
 
     ## check whether there are empty lines from the above manips:
     tree <- tree[tree != ""]
@@ -254,10 +352,13 @@ read.nexus <- function(file, tree.names = NULL, force.multi = FALSE)
     if (translation) {
         for (i in 1:Ntree) {
             labs <- trees[[i]]$tip.label
+            n_tips <- length(labs)
             trees[[i]]$tip.label <- .translateTOKENS(labs, TRANS)
-            labs <- trees[[i]]$node.label
-            if (!is.null(labs))
-                trees[[i]]$node.label <- .translateTOKENS(labs, TRANS)
+            if (translate.nodes) {
+                labs <- trees[[i]]$node.label
+                if (!is.null(labs))
+                    trees[[i]]$node.label <- .translateTOKENS(labs, TRANS)
+            }
         }
         if (identical(as.integer(TRANS[, 1]), 1:n))
             REF <- TRANS[, 2] # see GH's issue #141

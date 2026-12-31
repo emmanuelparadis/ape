@@ -2,7 +2,8 @@
 \alias{write.nexus}
 \title{Write Tree File in Nexus Format}
 \usage{
-write.nexus(..., file = "", translate = TRUE, digits = 10)
+write.nexus(..., file = "", translate = TRUE, digits = 10,
+            translate.nodes = FALSE)
 }
 \arguments{
   \item{\dots}{either (i) a single object of class \code{"phylo"}, (ii) a
@@ -16,12 +17,18 @@ write.nexus(..., file = "", translate = TRUE, digits = 10)
     representation with tokens.}
   \item{digits}{a numeric giving the number of digits used for printing
     branch lengths. For negative numbers no branch lengths are printed.}
+  \item{translate.nodes}{by default only the tip labels are translated
+    as tokens. If the node labels of the tree(s) are also taxon names,
+    if can swith this option to \code{TRUE} to add them to the TRANSLATE
+    block of the NEXUS file (ignored if \code{translate = FALSE})}
 }
 \description{
   This function writes trees in a file with the NEXUS format.
 }
 \details{
-  If several trees are given, they must all have the same tip labels.
+  Until \pkg{ape} version 5.8-1, if several trees are given, they must
+  all have the same tip labels. From \pkg{ape} 5.9, there is no such
+  restriction and any collection of trees can be written.
 
   If among the objects given some are not trees of class \code{"phylo"},
   they are simply skipped and not written in the file.

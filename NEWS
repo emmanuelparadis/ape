@@ -8,7 +8,10 @@ NEW FEATURES
 
     o read.nexus() now translates (fully) between tokens and labels
       (including nodes') so that this feature conforms to the NEXUS
-      standard (see issue #133 on GitHub).
+      standard (see issue #133 on GitHub). This function and
+      write.nexus() are now more flexible and can handle any list of
+      trees thanks to some additional options (see issue #161 on
+      GitHub).
 
     o collapse.singles() is now generic with methods for the classes
       "phylo" and "multiPhylo".
@@ -60,7 +63,7 @@ BUG FIXES
     o trans() returned some incorrect amino acids with code = 3 or 6
       (issue #160 on GitHub). This is now fixed.
 
-      dnds() failed to count correctly the degenarate of each codon
+    o dnds() failed to count correctly the degenarate of each codon
       (issue #158 on GitHub). This is fixed.
 
 
@@ -85,6 +88,7 @@ OTHER CHANGES
     o correlogram.formula() now accepts a tibble or other types of
       table providing these can be converted into a data frame (issue
       #146 on GitHub).
+
 
 
       		CHANGES IN APE VERSION 5.8-1
